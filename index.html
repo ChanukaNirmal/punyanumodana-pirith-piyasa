@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="si">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#7a2e12">
+  <title>පුණ්‍යානුමෝදනා පිරිත් පියස</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;500;700&family=Noto+Serif+Sinhala:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="wheel" viewBox="0 0 100 100"><g fill="none" stroke="currentColor" stroke-width="5"><circle cx="50" cy="50" r="38"/><circle cx="50" cy="50" r="9"/><path d="M50 12V88M12 50H88M24 24L76 76M76 24L24 76"/></g></symbol>
+    <symbol id="lotus" viewBox="0 0 100 60"><g fill="currentColor" opacity=".95"><ellipse cx="50" cy="40" rx="9" ry="22"/><ellipse cx="50" cy="40" rx="9" ry="22" transform="rotate(-38 50 46)"/><ellipse cx="50" cy="40" rx="9" ry="22" transform="rotate(38 50 46)"/><ellipse cx="50" cy="40" rx="9" ry="22" transform="rotate(-70 50 46)" opacity=".7"/><ellipse cx="50" cy="40" rx="9" ry="22" transform="rotate(70 50 46)" opacity=".7"/></g></symbol>
+  </svg>
+
+  <header class="top">
+    <div class="top-inner">
+      <svg class="wheel spin" aria-hidden="true"><use href="#wheel"/></svg>
+      <h1>පුණ්‍යානුමෝදනා පිරිත් පියස</h1>
+      <svg class="lotus" aria-hidden="true"><use href="#lotus"/></svg>
+      <p class="sub">සියලු පිරිත් එකම තැනකින් — ක්ෂණිකව ශ්‍රවණය කරන්න</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="list-view">
+      <div class="search">
+        <span aria-hidden="true">🔍</span>
+        <input id="q" type="search" placeholder="පිරිත සොයන්න… (සිංහල / English)" autocomplete="off">
+      </div>
+      <nav class="chips" id="chips" aria-label="ප්‍රවර්ග"></nav>
+      <p class="count" id="count"></p>
+      <div id="grid" class="grid"></div>
+      <p id="empty" class="empty" hidden>කිසිවක් හමු නොවීය.</p>
+    </section>
+
+    <section id="detail-view" hidden>
+      <button class="back" id="back">← පිරිත් ලැයිස්තුවට</button>
+      <article id="detail" class="detail"></article>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>ශ්‍රවණ හඬ YouTube වෙතින් stream වේ — ගොනුවක් download නොවේ.</p>
+  </footer>
+
+  <div class="player" id="player" hidden>
+    <div class="p-head">
+      <div class="p-info">
+        <div class="p-title" id="p-title"></div>
+        <div class="p-sub" id="p-sub"></div>
+      </div>
+      <button class="p-close" id="p-close" aria-label="නවත්වන්න">✕</button>
+    </div>
+    <div class="p-controls">
+      <button id="p-prev" aria-label="පෙර පිරිත">⏮</button>
+      <button id="p-back" aria-label="තත්පර 10ක් පසුට">↺10</button>
+      <button id="p-play" class="play-big" aria-label="ධාවනය / නවත්වන්න">▶</button>
+      <button id="p-fwd" aria-label="තත්පර 10ක් ඉදිරියට">10↻</button>
+      <button id="p-next" aria-label="ඊළඟ පිරිත">⏭</button>
+    </div>
+    <div class="p-seek">
+      <span id="p-cur">0:00</span>
+      <input type="range" id="p-seekbar" min="0" max="1000" value="0" aria-label="කාලය">
+      <span id="p-dur">0:00</span>
+    </div>
+    <div class="p-toggles">
+      <label class="tog"><input type="checkbox" id="t-repeat"> 🔁 නැවත ධාවනය</label>
+      <label class="tog"><input type="checkbox" id="t-bg"> 🎧 පසුබිම් ධාවනය</label>
+    </div>
+  </div>
+
+  <div id="yt-holder" aria-hidden="true"><div id="yt"></div></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
