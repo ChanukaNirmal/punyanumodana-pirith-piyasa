@@ -7,7 +7,12 @@
   const prefs = JSON.parse(localStorage.getItem('pp-prefs') || '{"repeat":false,"bg":false}');
   const savePrefs = () => localStorage.setItem('pp-prefs', JSON.stringify(prefs));
 
-  const st = { cat: 'all', q: '', cur: -1 };
+  const st = { cat: 'all', q: '', cur: -1, loading: false };
+
+  // බෆර් වෙමින් නම් spinner, ධාවනය නම් ❚❚, නැත්නම් ▶
+  const icon = (cls = '') => st.loading
+    ? `<span class="ring ${cls}" aria-label="බෆර් වෙමින්"></span>`
+    : (isPlaying() ? '❚❚' : '▶');
 
   /* ---------- List ---------- */
   function renderChips() {
@@ -36,7 +41,7 @@
         <p class="card-sig">${esc(p.sig)}</p>
         <div class="card-foot">
           <span class="badge">${catName(p.cat)}</span>
-          <button class="card-play" data-play="${p.id}" aria-label="ශ්‍රවණය කරන්න">${playing && isPlaying() ? '❚❚' : '▶'}</button>
+          <button class="card-play" data-play="${p.id}" aria-label="ශ්‍රවණය කරන්න">${playing ? icon() : '▶'}</button>
         </div>
       </article>`;
     }).join('');
@@ -56,7 +61,7 @@
       <div class="pali">${esc(p.pali)}</div>
       <span class="badge">${catName(p.cat)}</span>
       <div class="detail-actions">
-        <button class="btn-play ${playing ? 'active' : ''}" data-play="${p.id}">${playing && isPlaying() ? '❚❚ නවත්වන්න' : '▶ ශ්‍රවණය කරන්න'}</button>
+        <button class="btn-play ${playing ? 'active' : ''}" data-play="${p.id}">${playing && st.loading ? '<span class="ring"></span> බෆර් වෙමින්…' : playing && isPlaying() ? '❚❚ නවත්වන්න' : '▶ ශ්‍රවණය කරන්න'}</button>
       </div>
       <div class="d-section"><h3>වැදගත්කම</h3><p>${esc(p.sig)}</p></div>
       <div class="d-section"><h3>නිදාන කතාව</h3><p>${esc(p.nidana)}</p></div>
@@ -95,6 +100,11 @@
       events: {
         onReady: () => { ytReady = true; if (pending) { pending(); pending = null; } },
         onStateChange: onState,
+        onError: () => {
+          st.loading = false;
+          $('#p-sub').textContent = 'ධාවනය කළ නොහැක — වෙනත් පිරිතක් උත්සාහ කරන්න';
+          updatePlayBtn(); refreshViews();
+        },
       },
     });
   };
@@ -112,7 +122,10 @@
       else if (st.cur < PARITTA.length - 1) playAt(st.cur + 1);
       return;
     }
-    updatePlayBtn();
+    // ධාවනය වන තෙක් (හෝ නවතන තෙක්) buffering ලෙස පෙන්වයි
+    if (e.data === S.BUFFERING || e.data === S.UNSTARTED || e.data === S.CUED) st.loading = true;
+    else if (e.data === S.PLAYING || e.data === S.PAUSED) st.loading = false;
+    updateBar();
     if (e.data === S.PLAYING) setMediaSession();
     refreshViews();
   }
@@ -120,6 +133,7 @@
   function playAt(i) {
     if (i < 0 || i >= PARITTA.length) return;
     st.cur = i;
+    st.loading = true; // click කළ වහාම loading පෙන්වන්න
     const p = PARITTA[i];
     $pl.hidden = false;
     updateBar();
@@ -132,21 +146,25 @@
   function togglePlay() {
     if (st.cur < 0) return playAt(0);
     if (!ytReady) return;
-    isPlaying() ? yt.pauseVideo() : yt.playVideo();
+    // buffering වෙද්දී click කළොත් නවත්වයි; නැත්නම් play කරයි
+    if (st.loading || isPlaying()) { yt.pauseVideo(); st.loading = false; }
+    else { st.loading = true; yt.playVideo(); }
+    updateBar();
+    refreshViews();
   }
 
   function updateBar() {
     if (st.cur < 0) return;
     const p = PARITTA[st.cur];
     $('#p-title').textContent = `${p.id}. ${p.name}`;
-    $('#p-sub').textContent = catName(p.cat) + ' · YouTube audio stream';
+    $('#p-sub').textContent = st.loading ? 'බෆර් වෙමින්… කරුණාකර රැඳී සිටින්න' : catName(p.cat) + ' · YouTube audio stream';
     updatePlayBtn();
     document.documentElement.style.setProperty('--player-h', ($pl.offsetHeight + 0) + 'px');
   }
 
   function updatePlayBtn() {
-    $('#p-play').textContent = isPlaying() ? '❚❚' : '▶';
-    $('#p-play').setAttribute('aria-label', isPlaying() ? 'නවත්වන්න' : 'ධාවනය කරන්න');
+    $('#p-play').innerHTML = st.loading ? '<span class="ring dark"></span>' : (isPlaying() ? '❚❚' : '▶');
+    $('#p-play').setAttribute('aria-label', st.loading ? 'බෆර් වෙමින්, නවත්වන්න' : (isPlaying() ? 'නවත්වන්න' : 'ධාවනය කරන්න'));
   }
 
   function refreshViews() {
